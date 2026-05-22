@@ -1,0 +1,26 @@
+{
+  "wallet": "0xYourWalletAddress",
+  "nativeBalance": 7.95221557,
+  "transactionCount": 1031,
+  "nftTransfers": 202,
+  "collections": [
+    {
+      "collection": "Nyxia",
+      "symbol": "NXIA",
+      "contract": "0xCollectionAddress",
+      "amount": 60
+    },
+    {
+      "collection": "Inception",
+      "symbol": "INC",
+      "contract": "0xCollectionAddress",
+      "amount": 50
+    },
+    {
+      "collection": "Fornex",
+      "symbol": "FRX",
+      "contract": "0xCollectionAddress",
+      "amount": 50
+    }
+  ]
+}
