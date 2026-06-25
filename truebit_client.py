@@ -5,6 +5,8 @@ class TruebitClient:
     """A Python client for interacting with the Task Execution API."""
 
     def __init__(self, base_url="https://run.truebit.network", api_key=None):
+        if not api_key:
+            raise ValueError("Truebit Client initialization failed: 'api_key' is required.")
         """
         Initialize the Truebit Dispatcher client.
 
