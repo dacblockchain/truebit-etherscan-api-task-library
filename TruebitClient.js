@@ -12,6 +12,7 @@ class TruebitAPIError extends Error {
 class TruebitClient {
   constructor({ baseUrl = 'https://run.truebit.network', apiKey = null } = {}) {
     this.baseUrl = baseUrl.replace(/\/$/, '');
+    if (!apiKey) { throw new Error("Truebit Client initialization failed: apiKey is required."); }
     this.apiKey = apiKey;
     this.axiosInstance = axios.create({
       baseURL: this.baseUrl,
