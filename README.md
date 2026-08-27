@@ -200,6 +200,12 @@ Run the asynchronous sample:
 ```bash
 npm run sample-async
 ```
+
+Run the local regression tests:
+```bash
+npm test
+```
+
 ## Truebit powered Aidrop
 
 Python

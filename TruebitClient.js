@@ -15,6 +15,8 @@ class TruebitClient {
     this.apiKey = apiKey;
     this.axiosInstance = axios.create({
       baseURL: this.baseUrl,
+      timeout: 30000,
+      maxRedirects: 0,
       headers: apiKey ? { 'x-api-key': apiKey } : {},
     });
   }
@@ -41,10 +43,10 @@ class TruebitClient {
   }
 
   getTranscriptHash(data) {
-    if (!data.transcript) return null;
-    for (const item of data.transcript) {
-      if (item.type === 'execution_completed') {
-        return item.transcriptHash;
+    const transcript = data && Array.isArray(data.transcript) ? data.transcript : [];
+    for (const item of transcript) {
+      if (item && item.type === 'execution_completed') {
+        return item.transcriptHash || null;
       }
     }
     return null;
