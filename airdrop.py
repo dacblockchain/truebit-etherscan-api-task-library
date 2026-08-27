@@ -54,7 +54,8 @@ def run_airdrop(address_list):
         }
         # call Etherscan Truebit API task
         response1 = client.api_task_execute(input_data_task1)
-        intput_data_task2 = {
+        balance = int(response1['clearTextSolution']['output']['result'])
+        input_data_task2 = {
           "namespace": TRUEBIT_NAMESPACE,
           "taskName": "proof-of-fund-1000",
           "input": json.dumps(response1['clearTextSolution']['output']),
@@ -64,7 +65,7 @@ def run_airdrop(address_list):
           "taskRequesterTimestamp": int(datetime.now().timestamp()),
           "async": False
         }
-        response2 = client.function_task_execute(intput_data_task2)
+        response2 = client.function_task_execute(input_data_task2)
         if response2['clearTextSolution']['output']:
             input_data_task3 = {
                 "namespace": TRUEBIT_NAMESPACE,
@@ -91,12 +92,11 @@ def run_airdrop(address_list):
             }
             response3 = client.api_task_execute(input_data_task3)
             if response3['clearTextSolution']['output']:
-                balance = response1['clearTextSolution']['output']['result']
-                new_balance = int(balance) / (10 ** 18)*RATIO
+                new_balance = balance * RATIO // (10 ** 18)
             else:
-                new_balance = int(balance)
+                new_balance = balance
         else:
-          new_balance = int(balance)
+            new_balance = balance
 
         print(f"Airdrop Amount NEW TOKEN {new_balance}")
 

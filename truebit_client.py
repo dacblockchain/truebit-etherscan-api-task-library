@@ -1,6 +1,10 @@
 import requests
 from urllib.parse import urljoin
 
+
+DEFAULT_TIMEOUT_SECONDS = 30
+
+
 class TruebitClient:
     """A Python client for interacting with the Task Execution API."""
 
@@ -35,21 +39,32 @@ class TruebitClient:
         """
         url = urljoin(self.base_url, endpoint)
         try:
+            kwargs.setdefault("timeout", DEFAULT_TIMEOUT_SECONDS)
+            kwargs.setdefault("allow_redirects", False)
             response = self.session.request(method, url, **kwargs)
             response.raise_for_status()
-            return response.json()
-        except requests.exceptions.HTTPError as e:
+            try:
+                return response.json()
+            except ValueError as exc:
+                raise TruebitAPIError("Invalid JSON response from the API") from exc
+        except requests.exceptions.HTTPError:
             raise TruebitAPIError(
                 f"{response.status_code} - {response.text}",
                 response.status_code
             )
-        except requests.exceptions.RequestException as e:
-            raise TruebitAPIError(f"Network error: {str(e)}")
+        except requests.exceptions.RequestException as exc:
+            raise TruebitAPIError(f"Network error: {exc}")
 
     def get_transcript_hash(self, data):
-        for item in data['transcript']:
-            if item.get('type') == 'execution_completed':
-                return item.get('transcriptHash')
+        """Return the completion hash, or ``None`` for incomplete transcript data."""
+        transcript = data.get("transcript") if isinstance(data, dict) else None
+        if not isinstance(transcript, list):
+            return None
+
+        for item in transcript:
+            if isinstance(item, dict) and item.get("type") == "execution_completed":
+                transcript_hash = item.get("transcriptHash")
+                return transcript_hash if isinstance(transcript_hash, str) and transcript_hash else None
         return None
 
     def get_function_task_status_by_execution_id(self, execution_id):

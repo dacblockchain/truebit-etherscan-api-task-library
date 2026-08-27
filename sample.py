@@ -46,11 +46,14 @@ transcript = client.get_transcript_by_execution_id(execution_id)
 transcript_hash = client.get_transcript_hash(transcript)
 
 # Find transcript by hash
+if transcript_hash is None:
+    raise RuntimeError("The transcript does not contain a completion hash")
 transcript_verified = client.find_transcript_by_hash(transcript_hash)
 
-# Get again transcript hash
-transcript_hash_verified = client.get_transcript_hash(transcript)
+# Get the hash from the verified transcript
+transcript_hash_verified = client.get_transcript_hash(transcript_verified)
 
-# Verify hashes
+# Verify the lookup result and both completion hashes
 assert transcript == transcript_verified
+assert transcript_hash == transcript_hash_verified
 invoice = client.find_invoice_by_execution_id(execution_id)

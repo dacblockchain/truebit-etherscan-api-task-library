@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node sample.js",
     "sample": "node sample.js",
-    "sample-async": "node sample_async.js"
+    "sample-async": "node sample_async.js",
+    "test": "node tests/airdrop.test.js && python -m unittest discover -s tests"
   },
   "dependencies": {
     "axios": "^1.6.7",

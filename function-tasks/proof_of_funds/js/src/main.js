@@ -1,24 +1,27 @@
-import fs from 'fs';
+const fs = require('fs');
 
-// Function to check for Uniswap trades
+// Return whether the response contains more than 1,000 whole tokens.
 function proofOfFund(input) {
-    // Validate input object
-    if (input.status !== '1' || input.message !== 'OK' || !input.result) {
+    if (
+        !input ||
+        typeof input !== 'object' ||
+        input.status !== '1' ||
+        input.message !== 'OK' ||
+        typeof input.result !== 'string' ||
+        !/^\d+$/.test(input.result)
+    ) {
         return false;
     }
 
-    // Calculate token balance
-    const minAmount = 1000;
-    const decimals = 18;
-    const tokenBalance = parseInt(input.result) / Math.pow(10, decimals);
-    return tokenBalance > minAmount;
+    const minimumBalance = 1000n * (10n ** 18n);
+    return BigInt(input.result) > minimumBalance;
 }
 
-// Function to process input and return result
+// Process input and return the proof-of-funds result.
 function runTask(input) {
     return proofOfFund(input);
 }
 
-let data = fs.readFileSync('input.txt', 'utf8')
+const data = fs.readFileSync('input.txt', 'utf8');
 const output = runTask(JSON.parse(data.trim()));
-fs.writeFileSync('output.txt', output)
+fs.writeFileSync('output.txt', String(output));

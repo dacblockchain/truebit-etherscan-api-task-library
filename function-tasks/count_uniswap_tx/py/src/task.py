@@ -1,24 +1,29 @@
 import json
 
 def count_uniswap_transaction(input_string):
-    """Look for Uniswap trades """
-    if input_string.get('status') != '1' or input_string.get('message') != 'OK' or 'result' not in input_string:
+    """Return whether the response contains more than ten Uniswap transactions."""
+    if (
+        not isinstance(input_string, dict)
+        or input_string.get("status") != "1"
+        or input_string.get("message") != "OK"
+        or not isinstance(input_string.get("result"), list)
+    ):
         return False
-    
-    # Iterate through transactions in the result
-    UNISWAP_TRANSACTION = 'ethUnoswap'
+
+    uniswap_transaction = "ethUnoswap"
     count = 0
-    for tx in input_string['result']:
-        if UNISWAP_TRANSACTION in tx['functionName']:
-            count+=1
+    for transaction in input_string["result"]:
+        function_name = transaction.get("functionName") if isinstance(transaction, dict) else None
+        if isinstance(function_name, str) and uniswap_transaction in function_name:
+            count += 1
     return count > 10
 
 def run_task(transactions):
-    """Count Uniswap transactions and return True if there's more than 10 Uniswap tx."""
+    """Count Uniswap transactions and return ``True`` when there are more than ten."""
     return count_uniswap_transaction(transactions)
 
 def main():
-    """ Main function to read, process, and count Uniswap transactions """
+    """Read, process, and count Uniswap transactions."""
     try:
         with open("input.txt", "r") as file:
             input_string = file.read().strip()
